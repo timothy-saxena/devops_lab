@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+    <head>
+        <title>Registration Form</title>
+    </head>
+
+    <body>
+        <h1>Student Registration</h1>
+
+        <input type="text" id="name" placeholder="Enter Name" />
+        <br /><br />
+
+        <input type="email" id="email" placeholder="Enter Email" />
+        <br /><br />
+
+        <input type="text" id="phone" placeholder="Enter Phone" />
+        <br /><br />
+
+        <button id="submit" onclick="register()">Register</button>
+
+        <h2 id="result"></h2>
+
+        <script>
+            function register() {
+                document.getElementById("result").innerHTML =
+                    "Registration Successful!";
+            }
+        </script>
+    </body>
+</html>

@@ -1,0 +1,494 @@
+4. Experiment — Create a Freestyle Project (Simple Jenkins Program)
+First practical
+This is probably the easiest Jenkins question.
+
+A Freestyle Project allows us to configure build steps through the Jenkins graphical interface.
+Step 1 — Open Jenkins Dashboard
+Go to:
+http://localhost:8080You should see the Jenkins dashboard.
+
+
+
+
+
+
+
+
+octopus.com
+
+
+Step 2 — Create a new job
+1. Click New Item.
+2. Enter project name: Simple-Jenkins-Job.
+3. Select Freestyle project.
+4. Click OK.
+Step 3 — Configure build steps
+Scroll down to the Build Steps section.
+
+Click:
+
+Add build step → Execute shell
+
+Enter:
+echo "Hello from Jenkins!"
+echo "Welcome to DevOps Lab"
+
+echo "Current Date:"
+date
+
+echo "Current Directory:"
+pwd
+
+echo "Jenkins Build Successful"
+
+
+
+
+
+
+
+
+
+
+jieliau.medium.com
+
+
+Step 4 — Save and execute
+1. Click Save.
+2. Click Build Now.
+Step 5 — View output
+Click the build number under Build History.
+
+Then:
+
+Console Output
+
+Expected output:
+Hello from Jenkins!
+Welcome to DevOps Lab
+
+Current Date:
+Sat Nov 28 ...
+
+Current Directory:
+/...
+
+Jenkins Build Successful
+Finished: SUCCESS
+
+
+Build successful
+What happened?
+
+Jenkins executed the shell commands and displayed their output in the build console.
+Important for college Windows computers
+If the Jenkins agent is running on Windows, use:
+
+Add build step → Execute Windows batch command
+
+Example:
+echo Hello from Jenkins!
+echo Welcome to DevOps Lab
+
+echo Current Date:
+date /t
+
+echo Current Directory:
+cd
+
+echo Jenkins Build Successful
+
+
+Don't use sh on a Windows agent unless it has an appropriate shell configured.
+
+5. Experiment — Scheduled Builds using Jenkins
+Important exam question
+Jenkins can automatically execute a job at a specified time.
+
+For example:
+- Every minute.
+- Every hour.
+- Every day.
+- Every Sunday.
+This is configured using a cron expression.
+Step 1 — Create a new Freestyle Project
+Name it:
+Scheduled-Jenkins-Job
+
+
+Step 2 — Configure the build trigger
+Go to:
+
+Configure → Build Triggers
+
+Select:
+Build periodically
+
+This schedules builds independently of source-code changes.
+
+You'll see a Schedule text box.
+Step 3 — Enter a cron expression
+For example:
+* * * * *
+
+
+This schedules a build every minute.
+Jenkins cron syntax
+There are five fields:
+MIN HOUR DOM MON DOW
+MIN
+
+Minute
+
+
+HOUR
+
+Hour
+
+
+DOM
+
+Day of month
+
+
+MON
+
+Month
+
+
+DOW
+
+Day of week
+
+
+
+Example: 0 9 * * 1 means 9:00 AM every Monday.
+
+Important scheduled build expressions
+Expression	Meaning
+* * * * *	Every minute
+H * * * *	Once every hour, at a hashed minute
+0 * * * *	Every hour at minute 0
+0 9 * * *	Every day at 9 AM
+0 9 * * 1	Every Monday at 9 AM
+0 0 * * *	Every day at midnight
+H/5 * * * *	Every 5 minutes, at a hashed offset
+
+Important: Jenkins supports H, a hashed value that helps distribute scheduled jobs rather than running all of them simultaneously.
+Step 4 — Configure the build step
+Add:
+
+Execute shell
+echo "Scheduled Jenkins Build"
+date
+
+echo "This job runs automatically!"
+
+
+Click Save.
+
+Now Jenkins will execute the job according to the schedule.
+
+Viva: Difference between Build periodically and Poll SCM?
+- Build periodically: Runs at scheduled times regardless of code changes.
+- Poll SCM: Checks the repository periodically and triggers a build when changes are detected.
+
+6. Experiment — GitHub Integration with Jenkins
+Very important exam question
+Now let's connect Jenkins to our earlier GitHub registration form repository.
+
+Remember our DevOpsLab repository?
+
+We'll use that.
+Step 1 — Open your GitHub repository
+Example:
+https://github.com/USERNAME/DevOpsLab.git
+
+
+Use your actual repository URL.
+Step 2 — Create a new Jenkins project
+Name:
+GitHub-Integration
+
+
+Select:
+
+Freestyle project
+
+Click OK.
+Step 3 — Configure Source Code Management
+Go to:
+
+Source Code Management → Git
+
+Enter the repository URL:
+https://github.com/USERNAME/DevOpsLab.git
+
+
+For a public repository, you generally don't need credentials.
+
+For a private repository, configure appropriate credentials using Jenkins' credentials manager.
+
+Set the branch specifier:
+*/main
+
+
+
+
+
+
+
+
+
+
+docs.devopspilot.com
+
+
+Step 4 — Add a build step
+Select:
+
+Build Steps → Execute shell
+
+Enter:
+git log -1 --pretty=%B
+echo "GitHub Integration Successful"
+
+echo "Files downloaded from GitHub:"
+ls -la
+
+echo "Registration Application:"
+cat index.html
+
+
+Step 5 — Save and Build Now
+Click Save → Build Now.
+
+Open Console Output.
+
+You should see the files from your GitHub repository.
+
+What happened?
+
+Jenkins cloned the source code from GitHub into its workspace and executed the configured shell commands.
+Git integration completed
+
+7. Experiment — Automatic Builds without Webhooks
+Your instructions explicitly exclude Jenkins Webhooks.
+
+We can still demonstrate automatic builds using Poll SCM.
+
+This is important because automatic build questions may appear.
+Step 1 — Open your GitHub-Integration project
+Click Configure.
+Step 2 — Go to Build Triggers
+Select:
+
+Poll SCM
+
+Enter:
+* * * * *
+
+
+This tells Jenkins to check the repository every minute.
+Step 3 — Save
+Now the workflow is:
+Developer modifies HTML
+
+Developer pushes changes to GitHub
+
+git add → commit → push
+
+Jenkins Poll SCM
+
+Checks repository for changes every minute
+
+Automatic Build
+
+Build runs if changes are detected
+
+
+Step 4 — Test it
+1. Modify index.html locally.
+2. Commit and push the change.
+git add .
+git commit -m "Updated registration form"
+git push origin main
+
+
+3. Wait for Jenkins to poll the repository.
+4. Check Build History.
+You should see a new build after Jenkins detects the change.
+
+Remember: Poll SCM is polling-based automation, not webhook-based automation. Also, Jenkins only triggers the build if it detects a new SCM revision.
+
+8. Experiment — Multi-stage Jenkins Pipeline
+Very important exam question
+This is probably the most important Jenkins program to understand.
+
+First, what is a Pipeline?
+
+A Jenkins Pipeline is a collection of automated steps that execute in a defined sequence.
+
+For example:
+1. Build the application.
+2. Test the application.
+3. Deploy the application.
+Each of these is called a Stage.
+
+
+
+
+
+
+
+
+flightaware.engineering
+
+
+Step 1 — Create a new Jenkins project
+1. Click New Item.
+2. Enter Multi-Stage-Pipeline.
+3. Select Pipeline.
+4. Click OK.
+Step 2 — Configure the pipeline
+Scroll down to the Pipeline section.
+
+Under Definition, select:
+
+Pipeline script
+
+Paste this code:
+
+pipeline {
+
+    agent any
+
+    stages {
+
+        stage('Build') {
+            steps {
+                echo 'Building Application...'
+                echo 'Compilation Successful'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Testing Application...'
+                echo 'All Tests Passed'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploying Application...'
+                echo 'Deployment Successful'
+            }
+        }
+
+    }
+
+}
+
+
+
+Step 3 — Save and execute
+Click Save.
+
+Then click Build Now.
+
+Open Console Output.
+
+Expected output:
+[Pipeline] Start of Pipeline
+
+[Pipeline] stage (Build)
+Building Application...
+Compilation Successful
+
+[Pipeline] stage (Test)
+Testing Application...
+All Tests Passed
+
+[Pipeline] stage (Deploy)
+Deploying Application...
+Deployment Successful
+
+[Pipeline] End of Pipeline
+Finished: SUCCESS
+
+
+Pipeline successful
+Understand the code
+Keyword	Purpose
+pipeline	Defines a declarative pipeline
+agent any	Run on any available agent
+stages	Contains all stages
+stage()	Defines an individual stage
+steps	Contains commands to execute
+echo	Prints a message in console output
+
+Step 4 — Understand Jenkinsfile
+Instead of writing the pipeline directly inside the Jenkins dashboard, we can store it in a file called:
+Jenkinsfile
+
+
+A Jenkinsfile is a text file that contains the pipeline definition.
+
+Example project:
+DevOpsLab/
+    |
+    |--- index.html
+    |
+    |--- Dockerfile
+    |
+    |--- Jenkinsfile
+
+
+The Jenkinsfile contains the same pipeline code.
+
+This is useful because the pipeline itself can be version-controlled in GitHub.
+Step 5 — Actual build and test commands
+For a slightly more realistic pipeline, use:
+
+pipeline {
+
+    agent any
+
+    stages {
+
+        stage('Build') {
+            steps {
+                echo 'Building Application'
+                sh 'echo Registration Application Build'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Testing Application'
+                sh 'test -f index.html'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deployment Successful'
+            }
+        }
+
+    }
+
+}
+
+
+
+Here:
+- Build executes a shell command.
+- Test verifies that index.html exists.
+- Deploy prints a deployment confirmation.
+sh is for Unix-like agents (Mac/Linux). For a Windows agent, use bat, for example:
+bat 'echo Registration Application Build'
+
+
+Note: The deployment stage above is a demonstration, not an actual production deployment.

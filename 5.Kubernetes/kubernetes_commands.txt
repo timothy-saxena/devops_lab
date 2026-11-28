@@ -1,0 +1,65 @@
+Kubernetes commands
+kubectl apply -f FILE         Create/update objects described by a YAML file.
+kubectl run NAME ... -it      Create an interactive Pod (with our flags).
+kubectl get pods              List Pod status.
+kubectl get jobs              List task completion counts.
+kubectl get deployments       List managed long-running applications.
+kubectl get svc               List Services and their ports.
+kubectl logs POD              Show the selected Pod's container output.
+kubectl logs job/NAME         Show logs from a Pod selected for that Job.
+kubectl logs deployment/NAME  Show logs from a selected Deployment Pod.
+kubectl describe pod POD      Inspect configuration, state, and recent events.
+kubectl rollout restart ...  Trigger replacement Pods for a Deployment.
+kubectl rollout status ...   Wait for the Deployment update to finish.
+kubectl delete TYPE NAME      Delete the named object, not your source files.
+
+
+
+A. Cluster information
+Command	Purpose
+kubectl version --client	Check client version
+kubectl cluster-info	Display cluster information
+kubectl get nodes	List cluster nodes
+kubectl describe node NAME	Detailed node information
+
+B. Pod commands
+Command	Purpose
+kubectl get pods	List Pods
+kubectl get pods -o wide	More Pod details
+kubectl describe pod NAME	Detailed Pod information
+kubectl logs NAME	View Pod logs
+kubectl delete pod NAME	Delete Pod
+kubectl exec -it NAME -- sh	Enter container shell
+
+C. Deployment commands
+Command	Purpose
+kubectl get deployments	List Deployments
+kubectl create deployment app --image=nginx	Create Deployment
+kubectl describe deployment app	Inspect Deployment
+kubectl scale deployment app --replicas=3	Scale to three replicas
+kubectl rollout status deployment/app	Check rollout
+kubectl rollout history deployment/app	View rollout history
+kubectl rollout undo deployment/app	Roll back
+kubectl delete deployment app	Delete Deployment
+
+D. Service commands
+Command	Purpose
+kubectl get services	List Services
+kubectl expose deployment app --port=80 --type=NodePort	Expose Deployment
+kubectl describe service app	Inspect Service
+kubectl delete service app	Delete Service
+
+E. General commands
+kubectl get all
+kubectl get namespaces
+kubectl get pods -A
+kubectl get deployments -A
+kubectl apply -f file.yaml
+kubectl delete -f file.yaml
+kubectl delete all --all
+
+
+Important:
+- -A means all namespaces.
+- -f specifies a configuration file.
+- apply creates or updates resources from a configuration file.

@@ -1,28 +1,20 @@
-
 apiVersion: apps/v1
-
 kind: Deployment
-
 metadata:
   name: registration-deployment
-
 spec:
   replicas: 3
-
   selector:
     matchLabels:
       app: registration
-
   template:
     metadata:
       labels:
         app: registration
-
     spec:
       containers:
         - name: registration-container
           image: timothysaxena/html_docker
           imagePullPolicy: IfNotPresent
-
           ports:
             - containerPort: 80

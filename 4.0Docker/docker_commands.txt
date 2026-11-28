@@ -1,0 +1,54 @@
+Docker commands — extremely important
+Your examiner can directly ask you to demonstrate Docker commands without writing any application.
+
+Let's organize them by purpose.
+A. Image commands
+Command	Description
+docker images	List available images
+docker pull nginx	Download an image
+docker build -t myapp .	Build an image
+docker rmi myapp	Remove an image
+docker image ls	List images
+docker image inspect nginx	Display image details
+
+B. Container commands
+Command	Description
+docker ps	Show running containers
+docker ps -a	Show all containers
+docker run nginx	Create and start a container
+docker run -d nginx	Run in background
+docker run -it ubuntu bash	Run interactively
+docker stop ID	Stop a container
+docker start ID	Start a stopped container
+docker restart ID	Restart container
+docker rm ID	Remove container
+docker logs ID	View container logs
+docker exec -it ID bash	Enter a running container
+docker inspect ID	Inspect container details
+
+C. Container management commands
+docker pause ID
+docker unpause ID
+docker kill ID
+docker rename OLD NEW
+docker stats
+docker top ID
+
+
+D. Cleanup commands
+docker container prune
+docker image prune
+docker system prune
+
+
+These remove stopped containers, unused images or other unused Docker resources, depending on the command.
+
+Be careful: Cleanup commands can delete resources you may need later.
+E. Docker Hub / registry commands
+docker login
+docker logout
+docker push username/myapp
+docker pull username/myapp
+
+
+For a command demonstration question, you should know what each command does and be able to execute it.

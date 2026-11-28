@@ -1,0 +1,191 @@
+kubectl apply -f deployment.yaml
+kubectl apply -f service.yaml
+kubectl port-forward service/registration-service 8080:80
+http://localhost:8080
+
+
+
+Step 1 — Prepare the Docker image
+We already created the registration-app image in our Docker practical.
+
+However, remember something important:
+
+Kubernetes must be able to access the image.
+
+For a local Docker Desktop Kubernetes cluster, locally built Docker images are generally available to its runtime.
+
+If you're using Minikube or another cluster, you may need to load the image into that cluster or push it to a registry.
+
+For Minikube:
+minikube image load registration-app
+
+
+For a remote cluster, push your image to Docker Hub and use its full image name.
+Step 2 — Create a Deployment YAML file
+Create a file named:
+deployment.yaml
+
+
+Add this code:
+
+apiVersion: apps/v1
+
+kind: Deployment
+
+metadata:
+  name: registration-deployment
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: registration
+
+  template:
+    metadata:
+      labels:
+        app: registration
+
+    spec:
+      containers:
+        - name: registration-container
+          image: registration-app
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 80
+
+
+
+Understand the YAML file
+Field	Meaning
+apiVersion	Kubernetes API version
+kind	Type of resource
+metadata	Resource name and information
+spec	Desired configuration
+replicas	Number of Pods required
+selector	Identifies matching Pods
+template	Template used to create Pods
+containers	Container configuration
+image	Docker image to run
+containerPort	Application port inside container
+
+Important: selector.matchLabels.app must match template.metadata.labels.app. Otherwise, the Deployment cannot correctly manage its Pods.
+Step 3 — Create the Deployment
+kubectl apply -f deployment.yaml
+
+
+Expected:
+deployment.apps/registration-deployment created
+
+
+Check Deployment:
+kubectl get deployments
+
+
+Check Pods:
+kubectl get pods
+
+
+Expected output (Pod names will differ):
+NAME                                     READY   STATUS
+registration-deployment-xxxxx-xxxxx     1/1     Running
+registration-deployment-xxxxx-yyyyy     1/1     Running
+registration-deployment-xxxxx-zzzzz     1/1     Running
+
+
+Deployment created
+Step 3 — Create a Service YAML file
+A Deployment creates Pods, but we need a way to access them.
+
+Create:
+service.yaml
+
+
+Add:
+
+apiVersion: v1
+
+kind: Service
+
+metadata:
+  name: registration-service
+
+spec:
+  type: NodePort
+
+  selector:
+    app: registration
+
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080
+
+
+
+Understand the ports:
+Field	Meaning
+port	Port exposed by the Service
+targetPort	Port inside the Pod
+nodePort	Port exposed on the Node
+
+The nodePort must be within the default Kubernetes NodePort range of 30000–32767.
+Step 4 — Create the Service
+kubectl apply -f service.yaml
+
+
+Check:
+kubectl get services
+
+
+Expected:
+NAME                  TYPE       PORT(S)
+registration-service  NodePort   80:30080/TCP
+
+
+Step 5 — Access the application
+On Minikube, you can use:
+minikube service registration-service
+
+
+On Docker Desktop, try:
+http://localhost:30080If your local Kubernetes environment doesn't expose the NodePort directly, use port forwarding instead:
+kubectl port-forward service/registration-service 8080:80
+
+
+Now open:
+http://localhost:8080Registration application deployed!
+Step 4 — Scale the application
+Suppose we initially created three Pods, but now we want five.
+
+Execute:
+kubectl scale deployment registration-deployment --replicas=5
+
+
+Check:
+kubectl get pods
+
+
+You should now see five Pods.
+
+To scale back:
+kubectl scale deployment registration-deployment --replicas=2
+
+
+Viva: What is scaling?
+
+Scaling means increasing or decreasing the number of application instances to meet workload requirements.
+Step 5 — Delete resources
+Delete the Service:
+kubectl delete service registration-service
+
+
+Delete the Deployment:
+kubectl delete deployment registration-deployment
+
+
+Alternatively, remove both using:
+kubectl delete -f service.yaml
+kubectl delete -f deployment.yaml

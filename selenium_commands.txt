@@ -1,0 +1,429 @@
+## **Our three programs**
+
+| No. | Practical                                                  | Language / approach             |
+| --- | ---------------------------------------------------------- | ------------------------------- |
+| 1   | Open Google / MGIT website                                 | Java + Selenium                 |
+| 2   | Test a registration form                                   | Java + Selenium                 |
+| 3   | Apply Selenium test cases to JavaScript code using Node.js | JavaScript + Node.js + Selenium |
+
+We'll reuse your existing Java Selenium JAR setup for programs 1 and 2. Program 3 will use the `npm` setup from your teacher's PDF.
+
+# **1. Redirecting to Google / MGIT**
+
+Simplest program
+
+### **Step 1: Folder structure**
+
+Use your existing `SeleniumLab` folder.
+
+```
+SeleniumLab/
+├── Main.java
+└── lib/
+    ├── selenium-java-4.xx.x.jar
+    └── other dependency jars...
+```
+
+### **Step 2: Main.java**
+
+```
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+
+public class Main {
+    public static void main(String[] args) {
+
+        WebDriver driver = new ChromeDriver();
+
+        // Open Google
+        driver.get("https://www.google.com");
+
+        System.out.println("Website Opened Successfully");
+        System.out.println("Title: " + driver.getTitle());
+
+    }
+}
+```
+
+To open MGIT instead, change:
+
+```
+driver.get("https://mgit.ac.in");
+```
+
+### **Step 3: Compile and execute**
+
+**Mac / Linux:**
+
+```
+javac -cp ".:lib/*" Main.java
+java -cp ".:lib/*" Main
+```
+
+**Windows:**
+
+```
+javac -cp ".;lib/*" Main.java
+java -cp ".;lib/*" Main
+```
+
+### **Expected output**
+
+For Google:
+
+```
+Website Opened Successfully
+Title: Google
+```
+
+For MGIT, the title will be the website's actual page title.
+
+**What to remember:** `get()` opens a URL, `getTitle()` retrieves the page title, and `quit()` closes the browser.
+
+# **2. Testing a Registration Form**
+
+Here we'll create a simple HTML registration form and use Selenium to enter details, click Register, and verify the result.
+
+## **Step 1: Folder structure**
+
+Create a new folder named `RegistrationTest`.
+
+```
+RegistrationTest/
+├── index.html
+├── Registration.java
+└── lib/
+    └── All Selenium JAR files
+```
+
+Copy the same JAR files from your existing `SeleniumLab/lib` folder.
+
+## **Step 2: Create index.html**
+
+```
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Registration Form</title>
+</head>
+
+<body>
+
+    <h1>Student Registration</h1>
+
+    <input type="text" id="name" placeholder="Enter Name">
+    <br><br>
+
+    <input type="email" id="email" placeholder="Enter Email">
+    <br><br>
+
+    <input type="text" id="phone" placeholder="Enter Phone">
+    <br><br>
+
+    <button id="submit" onclick="register()">
+        Register
+    </button>
+
+    <h2 id="result"></h2>
+
+    <script>
+        function register() {
+            document.getElementById("result").innerHTML =
+                "Registration Successful!";
+        }
+    </script>
+
+</body>
+</html>
+```
+
+## **Step 3: Create Registration.java**
+
+```
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+
+public class Registration {
+
+    public static void main(String[] args) {
+
+        WebDriver driver = new ChromeDriver();
+
+        driver.get("http://localhost:8000");
+
+        // Enter name
+        driver.findElement(By.id("name"))
+              .sendKeys("Timothy");
+
+        // Enter email
+        driver.findElement(By.id("email"))
+              .sendKeys("timothy@gmail.com");
+
+        // Enter phone
+        driver.findElement(By.id("phone"))
+              .sendKeys("9876543210");
+
+        // Click Register
+        driver.findElement(By.id("submit")).click();
+
+        // Get result
+        String result = driver.findElement(By.id("result"))
+                              .getText();
+
+        System.out.println(result);
+
+        driver.quit();
+    }
+}
+```
+
+## **Step 4: Execute the program**
+
+First, start a local server.
+
+Open the terminal inside `RegistrationTest`:
+
+```
+python3 -m http.server 8000
+```
+
+On Windows, you can use:
+
+```
+py -m http.server 8000
+```
+
+Keep this terminal running.
+
+Open a **second terminal** in the same folder.
+
+**Mac / Linux:**
+
+```
+javac -cp ".:lib/*" Registration.java
+java -cp ".:lib/*" Registration
+```
+
+**Windows:**
+
+```
+javac -cp ".;lib/*" Registration.java
+java -cp ".;lib/*" Registration
+```
+
+### **Expected output**
+
+```
+Registration Successful!
+```
+
+The Selenium script:
+
+1. Opens the registration page.
+2. Enters the student's name.
+3. Enters the email.
+4. Enters the phone number.
+5. Clicks Register.
+6. Reads and prints the success message.
+
+# **3. Applying Selenium test cases to JavaScript code using Node.js**
+
+Follow your teacher's PDF
+
+This is the program from your uploaded PDF, *Selenium Testing On Javascript code using Node Js*.
+
+We'll retain its structure and testing logic.
+
+## **Step 1: Create folder**
+
+Create a folder called `Selenium_Javascript` and open it in VS Code.
+
+```
+Selenium_Javascript/
+├── index.html
+├── test.js
+├── package.json
+└── node_modules/
+```
+
+## **Step 2: Install Selenium**
+
+Open the VS Code terminal inside `Selenium_Javascript`.
+
+Run:
+
+```
+npm init -y
+```
+
+Then:
+
+```
+npm install selenium-webdriver
+```
+
+This installs Selenium for JavaScript.
+
+## **Step 3: Create index.html**
+
+```
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>JavaScript Test</title>
+</head>
+
+<body>
+
+    <h2 id="message">Welcome to Selenium Testing</h2>
+
+    <button id="btn" onclick="showMessage()">
+        Click Me
+    </button>
+
+    <p id="result"></p>
+
+    <script>
+        function showMessage() {
+            document.getElementById("result").innerHTML =
+                "Button clicked successfully!";
+        }
+    </script>
+
+</body>
+
+</html>
+```
+
+## **Step 4: Create test.js**
+
+This is the important Selenium testing code.
+
+```
+const { Builder, By, until } = require('selenium-webdriver');
+
+const assert = require('assert');
+
+async function testWebsite() {
+
+    let driver = await new Builder()
+        .forBrowser('chrome')
+        .build();
+
+    try {
+
+        // Open HTML file
+        await driver.get('file:///' +
+            process.cwd().replace(/\\/g, '/') + '/index.html');
+
+        // Test heading
+        let heading = await driver.findElement(By.id('message'));
+
+        let text = await heading.getText();
+
+        assert.strictEqual(
+            text,
+            'Welcome to Selenium Testing'
+        );
+
+        // Find and click button
+        let button = await driver.findElement(By.id('btn'));
+
+        await button.click();
+
+        // Verify result
+        let result = await driver.findElement(By.id('result'));
+
+        await driver.wait(
+            until.elementTextIs(
+                result,
+                'Button clicked successfully!'
+            ),
+            5000
+        );
+
+        console.log('TEST PASSED: Website opened and button works.');
+
+    } catch (error) {
+
+        console.error('TEST FAILED:', error.message);
+
+        process.exitCode = 1;
+
+    } finally {
+
+        await driver.quit();
+
+    }
+}
+
+testWebsite();
+```
+
+## **Step 5: Execute**
+
+Make sure your terminal is inside `Selenium_Javascript`.
+
+Run:
+
+```
+node test.js
+```
+
+### **Expected output**
+
+```
+TEST PASSED: Website opened and button works.
+```
+
+Chrome will open, Selenium will test the heading, click the button, verify the message, and close Chrome.
+
+## **Step 6: Understand the important commands**
+
+| Code                    | Purpose                           |
+| ----------------------- | --------------------------------- |
+| `new Builder()`         | Creates browser configuration     |
+| `.forBrowser('chrome')` | Selects Chrome                    |
+| `.build()`              | Starts browser                    |
+| `driver.get()`          | Opens webpage                     |
+| `By.id('message')`      | Finds element by ID               |
+| `getText()`             | Retrieves text                    |
+| `button.click()`        | Clicks button                     |
+| `assert.strictEqual()`  | Checks expected and actual values |
+| `driver.wait()`         | Waits for a condition             |
+| `driver.quit()`         | Closes browser                    |
+
+The PDF's test cases are essentially:
+
+1. Verify that the heading is correct.
+2. Click the button.
+3. Verify that the success message appears.
+
+# **Final exam cheat sheet**
+
+These are the commands you should memorise.
+
+| Program              | Commands                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------- |
+| 1. Google / MGIT     | `javac -cp ".:lib/*" Main.java` then `java -cp ".:lib/*" Main`                        |
+| 2. Registration form | Start server: `python3 -m http.server 8000`, then compile and run `Registration.java` |
+| 3. Node.js Selenium  | `npm init -y`, `npm install selenium-webdriver`, `node test.js`                       |
+
+For Windows, replace `:` with `;` in the Java classpath commands.
+
+## **Important things to remember**
+
+- **Programs 1 and 2:** Java Selenium. Use your downloaded JAR files.
+- **Program 3:** JavaScript Selenium. Use npm; no JAR files required.
+- All three need Google Chrome installed.
+- Recent Selenium versions use Selenium Manager to manage ChromeDriver automatically. An internet connection may be needed on first launch.
+- In Program 2, keep the Python server running in a separate terminal.
+- In Program 3, run `node test.js` from the folder containing `index.html`.
+
+**My advice:** Practise each program once from a completely fresh folder. Then practise writing the code without looking at the notes.
+
+You now have three distinct implementations matching the three practical questions, with Question 3 following your teacher's PDF.&#x20;
+
+Selenium Testing On Javascript code using Node Js.pdf
